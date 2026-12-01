@@ -5,11 +5,11 @@ Internal operations console for NYTO founders.
 ## Stack
 
 - Next.js 15 (App Router) + TypeScript + Tailwind
-- Shared NYTO backend (`../backend`) — no second API
+- Shared NYTO backend (`../nyto-backend`) — no second API
 
 ## Run locally
 
-1. Start backend (from `../backend`) on port 3000
+1. Start backend (from `../nyto-backend`) on port 3000
 2. Ensure seed has run (`admin@nyto.app` is ADMIN)
 3. For local OTP without email, set in backend `.env`:
    `OTP_TEST_DESTINATIONS=admin@nyto.app:123456`
@@ -23,9 +23,12 @@ npm run dev
 
 Open http://localhost:3001
 
-## Auth
+## Auth (deploy default = live)
 
-Email OTP via existing `/auth/email/otp/*`, then `/admin/access-check` (ADMIN only).
+- `NEXT_PUBLIC_AUTH_MODE=live` (default) — real OTP + `/admin/access-check`
+- `NEXT_PUBLIC_AUTH_MODE=mock` — **opt-in only** for UI demos; shows a loud banner and does not touch production money
+
+Never deploy with mock auth.
 
 ## Domain mapping
 

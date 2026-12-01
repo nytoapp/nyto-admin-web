@@ -24,7 +24,7 @@ import {
   resolveMenuForBooking,
 } from "@/lib/booking-experience";
 import { categoryLabel } from "@/lib/categories";
-import { confirmDestructive } from "@/lib/console-settings";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { guestName, paymentMethodLabel, statusLabel } from "@/lib/format";
 import { attendanceDisplayLabel } from "@/lib/guest-experience";
 import { useAdminResource } from "@/lib/hooks/useAdminResource";
@@ -174,17 +174,20 @@ export default function BookingDetailPage() {
     return data;
   }, [local, mockMode, bookingId, data]);
 
+  const { confirm } = useConfirm();
+
   async function onCancel() {
     if (!booking) return;
-    if (
-      !confirmDestructive(
-        "Cancel this booking? Captured payments will be refunded where supported.",
-      )
-    ) {
-      return;
-    }
-    const reason =
-      window.prompt("Cancel reason (optional)")?.trim() || undefined;
+    const decision = await confirm({
+      title: "Cancel this booking?",
+      message:
+        "Captured payments will be refunded where supported. Guests lose their seat.",
+      confirmLabel: "Cancel booking",
+      reasonLabel: "Cancel reason",
+      danger: true,
+    });
+    if (!decision.confirmed) return;
+    const reason = decision.reason;
     setActionError(null);
     setBusy(true);
     try {
@@ -216,13 +219,14 @@ export default function BookingDetailPage() {
 
   async function onMarkNoShow() {
     if (!booking) return;
-    if (
-      !confirmDestructive(
-        "Mark this guest as no-show? They can still check in late at the door.",
-      )
-    ) {
-      return;
-    }
+    const decision = await confirm({
+      title: "Mark as no-show?",
+      message:
+        "They can still check in late at the door. This does not refund automatically.",
+      confirmLabel: "Mark no-show",
+      danger: true,
+    });
+    if (!decision.confirmed) return;
     setActionError(null);
     setBusy(true);
     try {
@@ -250,15 +254,16 @@ export default function BookingDetailPage() {
 
   async function onRefund() {
     if (!booking?.paymentId) return;
-    if (
-      !confirmDestructive(
-        "Refund this payment? The booking will cancel if still open.",
-      )
-    ) {
-      return;
-    }
-    const reason =
-      window.prompt("Refund reason (optional)")?.trim() || undefined;
+    const decision = await confirm({
+      title: "Refund this payment?",
+      message:
+        "The booking will cancel if still open. This moves real money when live.",
+      confirmLabel: "Refund payment",
+      reasonLabel: "Refund reason",
+      danger: true,
+    });
+    if (!decision.confirmed) return;
+    const reason = decision.reason;
     setActionError(null);
     setBusy(true);
     try {
