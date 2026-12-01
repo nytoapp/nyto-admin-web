@@ -15,6 +15,8 @@ const NAV_GROUPS = [
     label: "Operations",
     items: [
       { href: "/venues", label: "Venues" },
+      { href: "/meetups", label: "Meetups" },
+      { href: "/groups", label: "Groups" },
       { href: "/bookings", label: "Bookings" },
       { href: "/guest-experience", label: "Guest Experience" },
       { href: "/payments", label: "Payments" },
@@ -82,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             NYTO
           </div>
           <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-text-faint">
-            Admin{mockMode ? " · Mock" : ""}
+            Admin
           </div>
         </div>
       </Link>
@@ -139,6 +141,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="nyto-shell min-h-screen text-text">
+      {mockMode ? (
+        <div
+          className="sticky top-0 z-50 border-b border-amber-600/50 bg-amber-500 px-4 py-2.5 text-center text-[12px] font-bold uppercase tracking-[0.16em] text-ink"
+          role="status"
+        >
+          Mock data — no live operations
+        </div>
+      ) : null}
       <div className="mx-auto flex min-h-screen max-w-[1500px]">
         <aside className="nyto-sidebar sticky top-0 hidden h-screen w-[268px] shrink-0 flex-col px-3 py-5 lg:flex">
           {nav}

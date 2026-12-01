@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/Page";
 import { listPayments, refundPayment } from "@/lib/api/bookings";
 import { ApiError } from "@/lib/api/client";
-import { confirmDestructive } from "@/lib/console-settings";
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import {
   billTypeLabel,
   formatMoneyInr,
@@ -149,16 +149,19 @@ export default function PaymentsPage() {
     return counts;
   }, [source]);
 
+  const { confirm } = useConfirm();
+
   async function onRefund(id: string) {
-    if (
-      !confirmDestructive(
-        "Refund this payment? The linked booking will be cancelled if still open.",
-      )
-    ) {
-      return;
-    }
-    const reason =
-      window.prompt("Refund reason (optional)")?.trim() || undefined;
+    const decision = await confirm({
+      title: "Refund this payment?",
+      message:
+        "The linked booking will be cancelled if still open. This moves real money when live.",
+      confirmLabel: "Refund payment",
+      reasonLabel: "Refund reason",
+      danger: true,
+    });
+    if (!decision.confirmed) return;
+    const reason = decision.reason;
     setActionError(null);
     setRefundingId(id);
     try {
